@@ -20,17 +20,27 @@
     color: #fff; font-size: 20px; font-weight: bold; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
   }
   .stat-box {
-    background: rgba(0, 0, 0, 0.55); padding: 8px 18px; border-radius: 25px;
-    border: 2px solid rgba(255,255,255,0.2); display: flex; align-items: center; gap: 8px;
+    background: rgba(0, 0, 0, 0.58); padding: 8px 18px; border-radius: 25px;
+    border: 2px solid rgba(255,255,255,0.22); display: flex; align-items: center; gap: 8px;
   }
-  .coin-icon { color: #ffd700; font-size: 22px; }
+  .coin-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff3a1, #ffd700 60%, #b8860b);
+    color: #4a3200; font-size: 13px; font-weight: 900; border: 1.5px solid #fff099;
+  }
 
   #powerups-bar {
     position: absolute; top: 75px; left: 20px; display: flex; flex-direction: column; gap: 8px;
   }
   .powerup-badge {
-    background: rgba(0,0,0,0.75); color: #fff; padding: 7px 14px; border-radius: 12px;
-    font-size: 15px; display: none; align-items: center; gap: 8px; border-left: 5px solid #00ffcc;
+    background: rgba(12, 14, 28, 0.85); color: #fff; padding: 8px 14px; border-radius: 14px;
+    font-size: 15px; display: none; align-items: center; gap: 9px; border: 2px solid #00ffcc;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+  }
+  .p-icon {
+    width: 28px; height: 28px; border-radius: 8px; display: inline-flex;
+    align-items: center; justify-content: center; font-size: 16px;
   }
 
   .overlay {
@@ -105,18 +115,27 @@
 <div id="ui">
   <div class="hud">
     <div class="stat-box">النتيجة: <span id="score">0</span></div>
-    <div class="stat-box"><span class="coin-icon">●</span> <span id="coins">0</span></div>
+    <div class="stat-box"><span class="coin-icon">$</span> <span id="coins">0</span></div>
   </div>
 
   <div id="powerups-bar">
-    <div id="badge-magnet" class="powerup-badge" style="border-color: #ff0055;">🧲 مغناطيس: <span id="timer-magnet">0</span>ث</div>
-    <div id="badge-jump" class="powerup-badge" style="border-color: #00ff66;">👟 قفز خارق: <span id="timer-jump">0</span>ث</div>
-    <div id="badge-shield" class="powerup-badge" style="border-color: #00ccff;">🛡️ درع حماية نشط</div>
+    <div id="badge-magnet" class="powerup-badge" style="border-color: #ff2e7e;">
+      <span class="p-icon" style="background: rgba(255,46,126,0.25);">🧲</span>
+      <span>مغناطيس: <strong id="timer-magnet">0</strong>ث</span>
+    </div>
+    <div id="badge-jump" class="powerup-badge" style="border-color: #00ff66;">
+      <span class="p-icon" style="background: rgba(0,255,102,0.22);">👟</span>
+      <span>قفز خارق: <strong id="timer-jump">0</strong>ث</span>
+    </div>
+    <div id="badge-shield" class="powerup-badge" style="border-color: #00ccff;">
+      <span class="p-icon" style="background: rgba(0,204,255,0.22);">🛡️</span>
+      <span>درع حماية نشط</span>
+    </div>
   </div>
 
   <div id="start-screen" class="overlay">
     <h1>SUBWAY 3D</h1>
-    <p>رصيدك المحفوظ: <span class="coin-icon">●</span> <strong id="menu-total-coins">0</strong></p>
+    <p>رصيدك المحفوظ: <span class="coin-icon">$</span> <strong id="menu-total-coins">0</strong></p>
     <div class="btn-group">
       <button onclick="startGame()">ابدأ اللعب</button>
       <button class="shop-btn" onclick="openShop()">🛒 المتجر</button>
@@ -131,7 +150,7 @@
   <div id="shop-screen" class="overlay" style="display: none;">
     <div class="shop-header">
       <h2>🛒 متجر الشخصيات</h2>
-      <div class="stat-box"><span class="coin-icon">●</span> <span id="shop-coins">0</span></div>
+      <div class="stat-box"><span class="coin-icon">$</span> <span id="shop-coins">0</span></div>
     </div>
     <div class="skins-grid" id="skins-container"></div>
     <button class="secondary-btn" onclick="closeShop()">رجوع</button>
@@ -179,12 +198,12 @@ function installPWA() {
 }
 
 const SKINS = [
-  { id: 'default', name: 'العدّاء الأزرق', price: 0, body: 0x00a8ff, head: 0xffcc99, cap: 0xff3333, css: ['#ff3333', '#ffcc99', '#00a8ff'] },
-  { id: 'ninja', name: 'النينجا الأسود', price: 50, body: 0x222222, head: 0x111111, cap: 0xe84118, css: ['#e84118', '#111111', '#222222'] },
-  { id: 'alien', name: 'الفضائي الأخضر', price: 120, body: 0x4cd137, head: 0x44bd32, cap: 0x8c7ae6, css: ['#8c7ae6', '#44bd32', '#4cd137'] },
-  { id: 'cyborg', name: 'السايبورغ', price: 250, body: 0x7f8fa6, head: 0xdcdde1, cap: 0x00d2d3, css: ['#00d2d3', '#dcdde1', '#7f8fa6'] },
-  { id: 'gold', name: 'البطل الذهبي', price: 500, body: 0xfbc531, head: 0xffeaa7, cap: 0xffffff, css: ['#ffffff', '#ffeaa7', '#fbc531'] },
-  { id: 'inferno', name: 'الأسطورة الناري', price: 1000, body: 0xff3f34, head: 0xffdd59, cap: 0x1e272e, css: ['#1e272e', '#ffdd59', '#ff3f34'] }
+  { id: 'default', name: 'العدّاء الأزرق', price: 0, body: 0x00a8ff, head: 0xffcc99, cap: 0xff3333, limb: 0x192a56, css: ['#ff3333', '#ffcc99', '#00a8ff'] },
+  { id: 'ninja', name: 'النينجا الأسود', price: 50, body: 0x222222, head: 0x111111, cap: 0xe84118, limb: 0x111111, css: ['#e84118', '#111111', '#222222'] },
+  { id: 'alien', name: 'الفضائي الأخضر', price: 120, body: 0x4cd137, head: 0x44bd32, cap: 0x8c7ae6, limb: 0x2f3640, css: ['#8c7ae6', '#44bd32', '#4cd137'] },
+  { id: 'cyborg', name: 'السايبورغ', price: 250, body: 0x7f8fa6, head: 0xdcdde1, cap: 0x00d2d3, limb: 0x353b48, css: ['#00d2d3', '#dcdde1', '#7f8fa6'] },
+  { id: 'gold', name: 'البطل الذهبي', price: 500, body: 0xfbc531, head: 0xffeaa7, cap: 0xffffff, limb: 0xc29b1c, css: ['#ffffff', '#ffeaa7', '#fbc531'] },
+  { id: 'inferno', name: 'الأسطورة الناري', price: 1000, body: 0xff3f34, head: 0xffdd59, cap: 0x1e272e, limb: 0x8e1b14, css: ['#1e272e', '#ffdd59', '#ff3f34'] }
 ];
 
 let saveData = JSON.parse(localStorage.getItem('subway3d_save')) || {
@@ -291,24 +310,39 @@ const playerGroup = new THREE.Group();
 scene.add(playerGroup);
 
 const bodyMat = new THREE.MeshLambertMaterial({ color: 0x00a8ff });
-const playerBody = new THREE.Mesh(new THREE.BoxGeometry(1, 1.4, 0.7), bodyMat);
-playerBody.position.y = 1.2;
+const playerBody = new THREE.Mesh(new THREE.BoxGeometry(1, 1.25, 0.68), bodyMat);
+playerBody.position.y = 1.25;
 playerBody.castShadow = true;
 playerGroup.add(playerBody);
 
 const headMat = new THREE.MeshLambertMaterial({ color: 0xffcc99 });
-const playerHead = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.7), headMat);
-playerHead.position.y = 2.3;
+const playerHead = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.72, 0.72), headMat);
+playerHead.position.y = 2.32;
 playerGroup.add(playerHead);
 
 const capMat = new THREE.MeshLambertMaterial({ color: 0xff3333 });
-const playerCap = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.25, 0.9), capMat);
-playerCap.position.set(0, 2.7, -0.1);
+const playerCap = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.24, 0.92), capMat);
+playerCap.position.set(0, 2.72, -0.1);
 playerGroup.add(playerCap);
 
+const limbMat = new THREE.MeshLambertMaterial({ color: 0x192a56 });
+const armGeo = new THREE.BoxGeometry(0.28, 0.85, 0.32);
+const leftArm = new THREE.Mesh(armGeo, limbMat);
+leftArm.position.set(-0.68, 1.3, 0);
+const rightArm = new THREE.Mesh(armGeo, limbMat);
+rightArm.position.set(0.68, 1.3, 0);
+playerGroup.add(leftArm, rightArm);
+
+const legGeo = new THREE.BoxGeometry(0.34, 0.72, 0.36);
+const leftLeg = new THREE.Mesh(legGeo, limbMat);
+leftLeg.position.set(-0.26, 0.36, 0);
+const rightLeg = new THREE.Mesh(legGeo, limbMat);
+rightLeg.position.set(0.26, 0.36, 0);
+playerGroup.add(leftLeg, rightLeg);
+
 const shieldBubble = new THREE.Mesh(
-  new THREE.SphereGeometry(1.8, 16, 16),
-  new THREE.MeshBasicMaterial({ color: 0x00ccff, transparent: true, opacity: 0.35, wireframe: true })
+  new THREE.SphereGeometry(1.9, 18, 18),
+  new THREE.MeshBasicMaterial({ color: 0x00ccff, transparent: true, opacity: 0.32, wireframe: true })
 );
 shieldBubble.position.y = 1.5;
 shieldBubble.visible = false;
@@ -319,6 +353,7 @@ function applySkin(skinId) {
   bodyMat.color.setHex(skin.body);
   headMat.color.setHex(skin.head);
   capMat.color.setHex(skin.cap);
+  limbMat.color.setHex(skin.limb || 0x192a56);
 }
 
 applySkin(saveData.equippedSkin);
@@ -363,7 +398,7 @@ function renderShop() {
     } else if (isUnlocked) {
       btnHtml = `<button class="skin-btn select" onclick="equipSkin('${skin.id}')">اختيار</button>`;
     } else {
-      btnHtml = `<button class="skin-btn buy" onclick="buySkin('${skin.id}')">شراء (${skin.price} ●)</button>`;
+      btnHtml = `<button class="skin-btn buy" onclick="buySkin('${skin.id}')">شراء (${skin.price} $)</button>`;
     }
 
     card.innerHTML = `${preview}<div class="skin-name">${skin.name}</div>${btnHtml}`;
@@ -423,7 +458,7 @@ function spawnRow() {
 
   for (let i = 0; i < 3; i++) {
     if (i === safeLane) {
-      if (Math.random() < 0.15) {
+      if (Math.random() < 0.16) {
         spawnPowerup(lanes[i], zPos);
       } else if (Math.random() < 0.75) {
         for (let c = 0; c < 4; c++) spawnCoin(lanes[i], 1, zPos - (c * 3));
@@ -463,276 +498,44 @@ function spawnRow() {
 }
 
 function spawnCoin(x, y, z) {
-  const coin = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.45, 0.45, 0.15, 16),
-    new THREE.MeshLambertMaterial({ color: 0xffd700, emissive: 0x443300 })
+  const coinGroup = new THREE.Group();
+  const disc = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.48, 0.48, 0.16, 18),
+    new THREE.MeshLambertMaterial({ color: 0xffd700, emissive: 0x664900 })
   );
-  coin.rotation.x = Math.PI / 2;
-  coin.position.set(x, y, z);
-  scene.add(coin);
-  coins.push(coin);
+  disc.rotation.x = Math.PI / 2;
+
+  const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(0.45, 0.06, 8, 20),
+    new THREE.MeshLambertMaterial({ color: 0xfff3a1, emissive: 0x554400 })
+  );
+
+  coinGroup.add(disc, rim);
+  coinGroup.position.set(x, y, z);
+  scene.add(coinGroup);
+  coins.push(coinGroup);
 }
 
 function spawnPowerup(x, z) {
   const types = ['magnet', 'jump', 'shield'];
   const type = types[Math.floor(Math.random() * types.length)];
-  const colors = { magnet: 0xff0055, jump: 0x00ff66, shield: 0x00ccff };
+  const colors = { magnet: 0xff2e7e, jump: 0x00ff66, shield: 0x00ccff };
 
-  const mesh = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.6),
-    new THREE.MeshLambertMaterial({ color: colors[type], emissive: colors[type], emissiveIntensity: 0.4 })
+  const group = new THREE.Group();
+  const core = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.58),
+    new THREE.MeshLambertMaterial({ color: colors[type], emissive: colors[type], emissiveIntensity: 0.45 })
   );
-  mesh.position.set(x, 1.2, z);
-  scene.add(mesh);
-  powerups.push({ mesh, type });
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(0.88, 0.07, 10, 24),
+    new THREE.MeshBasicMaterial({ color: colors[type] })
+  );
+
+  group.add(core, ring);
+  group.position.set(x, 1.35, z);
+  scene.add(group);
+  powerups.push({ mesh: group, type });
 }
 
 function moveLeft() { if (isPlaying && currentLane > 0) currentLane--; }
-function moveRight() { if (isPlaying && currentLane < 2) currentLane++; }
-
-function jump() {
-  if (!isPlaying || isJumping) return;
-  isJumping = true;
-  isSliding = false;
-  playerGroup.scale.y = 1;
-  velocityY = superJumpTime > 0 ? 0.52 : 0.36;
-  playSound('jump');
-}
-
-function slide() {
-  if (!isPlaying) return;
-  if (isJumping) velocityY = -0.45;
-  isSliding = true;
-  slideTimer = 35;
-  playerGroup.scale.y = 0.45;
-}
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLeft();
-  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveRight();
-  if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') jump();
-  if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') slide();
-});
-
-let touchStartX = 0, touchStartY = 0;
-document.addEventListener('touchstart', (e) => {
-  touchStartX = e.touches[0].clientX;
-  touchStartY = e.touches[0].clientY;
-}, { passive: true });
-
-document.addEventListener('touchend', (e) => {
-  if (!isPlaying) return;
-  const dx = e.changedTouches[0].clientX - touchStartX;
-  const dy = e.changedTouches[0].clientY - touchStartY;
-  if (Math.abs(dx) > Math.abs(dy)) {
-    if (dx > 30) moveRight();
-    else if (dx < -30) moveLeft();
-  } else {
-    if (dy < -30) jump();
-    else if (dy > 30) slide();
-  }
-});
-
-function startGame() {
-  obstacles.forEach(o => scene.remove(o.mesh));
-  coins.forEach(c => scene.remove(c));
-  powerups.forEach(p => scene.remove(p.mesh));
-  obstacles = []; coins = []; powerups = [];
-
-  score = 0;
-  runCoins = 0;
-  currentSpeed = baseSpeed;
-  currentLane = 1;
-  playerY = 0;
-  velocityY = 0;
-  isJumping = false;
-  isSliding = false;
-  playerGroup.scale.y = 1;
-  playerGroup.position.set(0, 0, 0);
-
-  magnetTime = 0;
-  superJumpTime = 0;
-  hasShield = false;
-  shieldBubble.visible = false;
-
-  document.getElementById('start-screen').style.display = 'none';
-  document.getElementById('shop-screen').style.display = 'none';
-  document.getElementById('gameover-screen').style.display = 'none';
-  isPlaying = true;
-}
-
-function triggerGameOver() {
-  isPlaying = false;
-  playSound('crash');
-  saveData.totalCoins += runCoins;
-  saveProgress();
-
-  document.getElementById('final-stats').innerText = `النتيجة: ${Math.floor(score)} | عملات الجولة: +${runCoins} (الإجمالي: ${saveData.totalCoins})`;
-  document.getElementById('gameover-screen').style.display = 'flex';
-}
-
-const clock = new THREE.Clock();
-
-function animate() {
-  requestAnimationFrame(animate);
-  const delta = clock.getDelta();
-
-  if (!isPlaying) {
-    playerGroup.rotation.y += 0.015;
-  } else {
-    playerGroup.rotation.y = 0;
-  }
-
-  if (isPlaying) {
-    score += currentSpeed * 0.5;
-    currentSpeed += 0.00015;
-    document.getElementById('score').innerText = Math.floor(score);
-    document.getElementById('coins').innerText = saveData.totalCoins + runCoins;
-
-    if (magnetTime > 0) {
-      magnetTime -= delta;
-      document.getElementById('badge-magnet').style.display = 'flex';
-      document.getElementById('timer-magnet').innerText = Math.ceil(magnetTime);
-    } else {
-      document.getElementById('badge-magnet').style.display = 'none';
-    }
-
-    if (superJumpTime > 0) {
-      superJumpTime -= delta;
-      document.getElementById('badge-jump').style.display = 'flex';
-      document.getElementById('timer-jump').innerText = Math.ceil(superJumpTime);
-    } else {
-      document.getElementById('badge-jump').style.display = 'none';
-    }
-
-    document.getElementById('badge-shield').style.display = hasShield ? 'flex' : 'none';
-    shieldBubble.visible = hasShield;
-    if (hasShield) shieldBubble.rotation.y += 0.05;
-
-    const targetX = lanes[currentLane];
-    playerGroup.position.x += (targetX - playerGroup.position.x) * 0.22;
-    playerGroup.rotation.z = (playerGroup.position.x - targetX) * 0.12;
-
-    if (isJumping) {
-      playerY += velocityY;
-      velocityY -= 0.018;
-      if (playerY <= 0) {
-        playerY = 0;
-        isJumping = false;
-        velocityY = 0;
-      }
-    }
-    playerGroup.position.y = playerY;
-
-    if (isSliding) {
-      slideTimer--;
-      if (slideTimer <= 0) {
-        isSliding = false;
-        playerGroup.scale.y = 1;
-      }
-    }
-
-    spawnTimer += currentSpeed;
-    if (spawnTimer > 22) {
-      spawnRow();
-      spawnTimer = 0;
-    }
-
-    const playerHeight = isSliding ? 1.1 : 2.5;
-    const playerBottom = playerY;
-    const playerTop = playerY + playerHeight;
-
-    for (let i = obstacles.length - 1; i >= 0; i--) {
-      const obs = obstacles[i];
-      obs.mesh.position.z += currentSpeed;
-
-      const zDist = Math.abs(obs.mesh.position.z - playerGroup.position.z);
-      const xDist = Math.abs(obs.mesh.position.x - playerGroup.position.x);
-
-      if (zDist < (obs.depth / 2 + 0.4) && xDist < (obs.width / 2 + 0.35)) {
-        const obsBottom = obs.mesh.position.y - obs.height / 2;
-        const obsTop = obs.mesh.position.y + obs.height / 2;
-
-        if (playerBottom < obsTop - 0.1 && playerTop > obsBottom + 0.1) {
-          if (hasShield) {
-            hasShield = false;
-            playSound('powerup');
-            scene.remove(obs.mesh);
-            obstacles.splice(i, 1);
-            continue;
-          } else {
-            triggerGameOver();
-            break;
-          }
-        }
-      }
-
-      if (obs.mesh.position.z > 15) {
-        scene.remove(obs.mesh);
-        obstacles.splice(i, 1);
-      }
-    }
-
-    for (let i = coins.length - 1; i >= 0; i--) {
-      const coin = coins[i];
-      coin.position.z += currentSpeed;
-      coin.rotation.z += 0.08;
-
-      if (magnetTime > 0 && coin.position.z > -35 && coin.position.z < 5) {
-        coin.position.x += (playerGroup.position.x - coin.position.x) * 0.15;
-        coin.position.y += ((playerGroup.position.y + 1.2) - coin.position.y) * 0.15;
-      }
-
-      const dist = coin.position.distanceTo(new THREE.Vector3(playerGroup.position.x, playerGroup.position.y + 1.2, 0));
-      if (dist < 1.3) {
-        runCoins++;
-        score += 10;
-        playSound('coin');
-        scene.remove(coin);
-        coins.splice(i, 1);
-        continue;
-      }
-
-      if (coin.position.z > 15) {
-        scene.remove(coin);
-        coins.splice(i, 1);
-      }
-    }
-
-    for (let i = powerups.length - 1; i >= 0; i--) {
-      const p = powerups[i];
-      p.mesh.position.z += currentSpeed;
-      p.mesh.rotation.y += 0.06;
-      p.mesh.rotation.x += 0.04;
-
-      const dist = p.mesh.position.distanceTo(new THREE.Vector3(playerGroup.position.x, playerGroup.position.y + 1.2, 0));
-      if (dist < 1.4) {
-        playSound('powerup');
-        if (p.type === 'magnet') magnetTime = 10;
-        if (p.type === 'jump') superJumpTime = 10;
-        if (p.type === 'shield') hasShield = true;
-        scene.remove(p.mesh);
-        powerups.splice(i, 1);
-        continue;
-      }
-
-      if (p.mesh.position.z > 15) {
-        scene.remove(p.mesh);
-        powerups.splice(i, 1);
-      }
-    }
-  }
-
-  renderer.render(scene, camera);
-}
-
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-animate();
-</script>
-</body>
-</html>
+function moveRight() { if (isPlaying && currentLane < 2) currentLa
