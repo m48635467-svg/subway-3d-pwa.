@@ -1,4 +1,4 @@
-const CACHE_NAME = 'subway-3d-pwa-v2';
+const CACHE_NAME = 'subway-3d-pwa-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
