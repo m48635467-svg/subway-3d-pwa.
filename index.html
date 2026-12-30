@@ -2,110 +2,113 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#1a1a2e">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#16162c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
-<title>Subway Runner 3D - PWA</title>
+<title>Subway Runner 3D</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-  body { overflow: hidden; background: #1a1a2e; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #16162c; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; touch-action: none; }
   canvas { display: block; width: 100vw; height: 100vh; }
 
-  #ui { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+  #ui { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
 
   .hud {
-    display: flex; justify-content: space-between; padding: 15px 20px;
-    color: #fff; font-size: 20px; font-weight: bold; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    display: flex; justify-content: space-between; align-items: center; padding: 14px 18px;
+    color: #fff; font-size: 19px; font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,0.85);
   }
   .stat-box {
-    background: rgba(0, 0, 0, 0.58); padding: 8px 18px; border-radius: 25px;
-    border: 2px solid rgba(255,255,255,0.22); display: flex; align-items: center; gap: 8px;
+    background: rgba(15, 18, 36, 0.75); backdrop-filter: blur(6px);
+    padding: 8px 16px; border-radius: 25px;
+    border: 2px solid rgba(255,255,255,0.2); display: flex; align-items: center; gap: 8px;
   }
   .coin-icon {
     display: inline-flex; align-items: center; justify-content: center;
     width: 24px; height: 24px; border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #fff3a1, #ffd700 60%, #b8860b);
-    color: #4a3200; font-size: 13px; font-weight: 900; border: 1.5px solid #fff099;
+    background: radial-gradient(circle at 30% 30%, #fff6b3, #ffd700 60%, #b8860b);
+    color: #4a3200; font-size: 14px; font-weight: 900; border: 1.5px solid #fff2a6;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
   }
 
   #powerups-bar {
-    position: absolute; top: 75px; left: 20px; display: flex; flex-direction: column; gap: 8px;
+    position: absolute; top: 72px; left: 16px; display: flex; flex-direction: column; gap: 8px;
   }
   .powerup-badge {
-    background: rgba(12, 14, 28, 0.85); color: #fff; padding: 8px 14px; border-radius: 14px;
-    font-size: 15px; display: none; align-items: center; gap: 9px; border: 2px solid #00ffcc;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    background: rgba(10, 14, 30, 0.88); color: #fff; padding: 7px 14px; border-radius: 14px;
+    font-size: 14px; font-weight: bold; display: none; align-items: center; gap: 9px;
+    border: 2px solid #00ffcc; box-shadow: 0 4px 14px rgba(0,0,0,0.45);
   }
   .p-icon {
     width: 28px; height: 28px; border-radius: 8px; display: inline-flex;
-    align-items: center; justify-content: center; font-size: 16px;
+    align-items: center; justify-content: center; font-size: 17px;
   }
 
   .overlay {
-    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(15, 15, 30, 0.88); display: flex; flex-direction: column;
-    justify-content: center; align-items: center; color: white; pointer-events: auto;
-    text-align: center; padding: 20px; z-index: 10;
+    position: fixed; inset: 0;
+    background: radial-gradient(circle at center, rgba(26, 28, 56, 0.82), rgba(10, 12, 26, 0.94));
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    color: white; pointer-events: auto; text-align: center; padding: 20px; z-index: 20;
   }
-  h1 { font-size: 42px; color: #ffcc00; text-shadow: 0 4px 15px rgba(255,204,0,0.5); margin-bottom: 10px; }
-  p { font-size: 16px; color: #ddd; margin-bottom: 20px; max-width: 400px; line-height: 1.5; }
+  h1 {
+    font-size: 44px; letter-spacing: 1px; color: #ffd32a;
+    text-shadow: 0 5px 18px rgba(255, 211, 42, 0.55); margin-bottom: 10px;
+  }
+  p { font-size: 17px; color: #e2e8f0; margin-bottom: 22px; max-width: 400px; line-height: 1.5; }
 
   .btn-group { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 
   button {
-    background: linear-gradient(45deg, #ff416c, #ff4b2b); color: white; border: none;
-    padding: 14px 32px; font-size: 19px; font-weight: bold; border-radius: 50px;
-    cursor: pointer; box-shadow: 0 6px 15px rgba(255, 75, 43, 0.4); transition: transform 0.15s;
+    background: linear-gradient(135deg, #ff3f34, #ff5e57); color: white; border: none;
+    padding: 14px 32px; font-size: 19px; font-weight: 800; border-radius: 50px;
+    cursor: pointer; box-shadow: 0 6px 18px rgba(255, 63, 52, 0.45); transition: transform 0.12s;
   }
   button.shop-btn {
-    background: linear-gradient(45deg, #f7971e, #ffd200); color: #1a1a2e;
-    box-shadow: 0 6px 15px rgba(255, 210, 0, 0.4);
+    background: linear-gradient(135deg, #ffa801, #ffd32a); color: #1e272e;
+    box-shadow: 0 6px 18px rgba(255, 211, 42, 0.4);
   }
   button.install-btn {
-    background: linear-gradient(45deg, #00b09b, #96c93d); color: #fff;
-    box-shadow: 0 6px 15px rgba(0, 176, 155, 0.4); display: none;
+    background: linear-gradient(135deg, #05c46b, #0be881); color: #0f172a;
+    box-shadow: 0 6px 18px rgba(11, 232, 129, 0.4); display: none;
   }
   button.secondary-btn {
-    background: #33334d; color: #fff; box-shadow: none; padding: 12px 30px; font-size: 18px;
+    background: #2f3542; color: #fff; box-shadow: none; padding: 12px 32px; font-size: 18px;
   }
-  button:active { transform: scale(0.95); }
+  button:active { transform: scale(0.94); }
 
-  #shop-screen { justify-content: flex-start; padding-top: 30px; overflow-y: auto; }
+  #shop-screen { justify-content: flex-start; padding-top: 26px; overflow-y: auto; }
   .shop-header {
     width: 100%; max-width: 600px; display: flex; justify-content: space-between;
-    align-items: center; margin-bottom: 20px; padding: 0 10px;
+    align-items: center; margin-bottom: 18px; padding: 0 8px;
   }
   .skins-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 15px; width: 100%; max-width: 600px; margin-bottom: 25px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 14px; width: 100%; max-width: 600px; margin-bottom: 22px;
   }
   .skin-card {
-    background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(255,255,255,0.15);
-    border-radius: 18px; padding: 15px; display: flex; flex-direction: column;
-    align-items: center; gap: 10px; transition: 0.2s;
+    background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(255,255,255,0.16);
+    border-radius: 18px; padding: 14px; display: flex; flex-direction: column;
+    align-items: center; gap: 9px;
   }
-  .skin-card.equipped { border-color: #00ff66; background: rgba(0, 255, 102, 0.1); }
+  .skin-card.equipped { border-color: #0be881; background: rgba(11, 232, 129, 0.14); }
   .skin-preview {
-    width: 55px; height: 55px; border-radius: 12px; display: flex;
+    width: 56px; height: 56px; border-radius: 14px; display: flex;
     flex-direction: column; overflow: hidden; border: 2px solid #fff;
   }
-  .skin-name { font-weight: bold; font-size: 16px; }
-  .skin-btn {
-    width: 100%; padding: 8px; font-size: 14px; border-radius: 12px; box-shadow: none;
-  }
-  .skin-btn.buy { background: #ffd200; color: #111; }
+  .skin-name { font-weight: bold; font-size: 15px; }
+  .skin-btn { width: 100%; padding: 8px; font-size: 14px; border-radius: 12px; box-shadow: none; }
+  .skin-btn.buy { background: #ffd32a; color: #111; }
   .skin-btn.select { background: #00a8ff; color: #fff; }
-  .skin-btn.active { background: #00cc66; color: #fff; cursor: default; }
+  .skin-btn.active { background: #05c46b; color: #fff; cursor: default; }
 
   .controls-hint {
-    margin-top: 20px; font-size: 13px; color: #aaa; background: rgba(255,255,255,0.08);
-    padding: 10px 18px; border-radius: 10px;
+    margin-top: 22px; font-size: 13px; color: #cbd5e1; background: rgba(255,255,255,0.08);
+    padding: 10px 18px; border-radius: 12px; line-height: 1.6;
   }
-  #offline-status {
-    position: fixed; bottom: 10px; right: 15px; font-size: 12px; color: #00ff66;
-    background: rgba(0,0,0,0.6); padding: 4px 10px; border-radius: 10px; display: none;
+  #error-banner {
+    display: none; background: #ff3f34; color: #fff; padding: 10px 16px;
+    border-radius: 10px; margin-bottom: 14px; font-size: 14px; max-width: 380px;
   }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -120,26 +123,27 @@
 
   <div id="powerups-bar">
     <div id="badge-magnet" class="powerup-badge" style="border-color: #ff2e7e;">
-      <span class="p-icon" style="background: rgba(255,46,126,0.25);">🧲</span>
+      <span class="p-icon" style="background: rgba(255,46,126,0.28);">🧲</span>
       <span>مغناطيس: <strong id="timer-magnet">0</strong>ث</span>
     </div>
-    <div id="badge-jump" class="powerup-badge" style="border-color: #00ff66;">
-      <span class="p-icon" style="background: rgba(0,255,102,0.22);">👟</span>
+    <div id="badge-jump" class="powerup-badge" style="border-color: #0be881;">
+      <span class="p-icon" style="background: rgba(11,232,129,0.25);">👟</span>
       <span>قفز خارق: <strong id="timer-jump">0</strong>ث</span>
     </div>
-    <div id="badge-shield" class="powerup-badge" style="border-color: #00ccff;">
-      <span class="p-icon" style="background: rgba(0,204,255,0.22);">🛡️</span>
+    <div id="badge-shield" class="powerup-badge" style="border-color: #00d8d6;">
+      <span class="p-icon" style="background: rgba(0,216,214,0.25);">🛡️</span>
       <span>درع حماية نشط</span>
     </div>
   </div>
 
   <div id="start-screen" class="overlay">
+    <div id="error-banner"></div>
     <h1>SUBWAY 3D</h1>
     <p>رصيدك المحفوظ: <span class="coin-icon">$</span> <strong id="menu-total-coins">0</strong></p>
     <div class="btn-group">
-      <button onclick="startGame()">ابدأ اللعب</button>
-      <button class="shop-btn" onclick="openShop()">🛒 المتجر</button>
-      <button id="install-btn" class="install-btn" onclick="installPWA()">📲 تثبيت التطبيق</button>
+      <button id="play-btn" type="button">ابدأ اللعب</button>
+      <button id="shop-btn" type="button" class="shop-btn">🛒 المتجر</button>
+      <button id="install-btn" type="button" class="install-btn">📲 تثبيت التطبيق</button>
     </div>
     <div class="controls-hint">
       الموبايل: اسحب يمين، يسار، أعلى (قفز)، أسفل (انزلاق)<br>
@@ -153,389 +157,742 @@
       <div class="stat-box"><span class="coin-icon">$</span> <span id="shop-coins">0</span></div>
     </div>
     <div class="skins-grid" id="skins-container"></div>
-    <button class="secondary-btn" onclick="closeShop()">رجوع</button>
+    <button id="close-shop-btn" type="button" class="secondary-btn">رجوع</button>
   </div>
 
   <div id="gameover-screen" class="overlay" style="display: none;">
-    <h1 style="color: #ff4b2b;">انتهت اللعبة!</h1>
+    <h1 style="color: #ff5e57;">انتهت اللعبة!</h1>
     <p id="final-stats">النتيجة: 0 | العملات المجموعة: 0</p>
     <div class="btn-group">
-      <button onclick="startGame()">العب مرة أخرى</button>
-      <button class="shop-btn" onclick="openShop()">🛒 المتجر</button>
+      <button id="retry-btn" type="button">العب مرة أخرى</button>
+      <button id="gameover-shop-btn" type="button" class="shop-btn">🛒 المتجر</button>
     </div>
   </div>
-
-  <div id="offline-status">✓ جاهز للعمل أوفلاين</div>
 </div>
 
 <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js')
-      .then(() => {
-        const statusEl = document.getElementById('offline-status');
-        statusEl.style.display = 'block';
-        setTimeout(() => statusEl.style.display = 'none', 4000);
-      })
-      .catch(err => console.log('SW registration failed:', err));
-  });
-}
-
-let deferredPrompt;
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  document.getElementById('install-btn').style.display = 'inline-block';
-});
-
-function installPWA() {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  deferredPrompt.userChoice.then(() => {
-    deferredPrompt = null;
-    document.getElementById('install-btn').style.display = 'none';
-  });
-}
-
-const SKINS = [
-  { id: 'default', name: 'العدّاء الأزرق', price: 0, body: 0x00a8ff, head: 0xffcc99, cap: 0xff3333, limb: 0x192a56, css: ['#ff3333', '#ffcc99', '#00a8ff'] },
-  { id: 'ninja', name: 'النينجا الأسود', price: 50, body: 0x222222, head: 0x111111, cap: 0xe84118, limb: 0x111111, css: ['#e84118', '#111111', '#222222'] },
-  { id: 'alien', name: 'الفضائي الأخضر', price: 120, body: 0x4cd137, head: 0x44bd32, cap: 0x8c7ae6, limb: 0x2f3640, css: ['#8c7ae6', '#44bd32', '#4cd137'] },
-  { id: 'cyborg', name: 'السايبورغ', price: 250, body: 0x7f8fa6, head: 0xdcdde1, cap: 0x00d2d3, limb: 0x353b48, css: ['#00d2d3', '#dcdde1', '#7f8fa6'] },
-  { id: 'gold', name: 'البطل الذهبي', price: 500, body: 0xfbc531, head: 0xffeaa7, cap: 0xffffff, limb: 0xc29b1c, css: ['#ffffff', '#ffeaa7', '#fbc531'] },
-  { id: 'inferno', name: 'الأسطورة الناري', price: 1000, body: 0xff3f34, head: 0xffdd59, cap: 0x1e272e, limb: 0x8e1b14, css: ['#1e272e', '#ffdd59', '#ff3f34'] }
-];
-
-let saveData = JSON.parse(localStorage.getItem('subway3d_save')) || {
-  totalCoins: 0,
-  unlockedSkins: ['default'],
-  equippedSkin: 'default'
-};
-
-function saveProgress() {
-  localStorage.setItem('subway3d_save', JSON.stringify(saveData));
-  updateCoinsDisplay();
-}
-
-function updateCoinsDisplay() {
-  document.getElementById('menu-total-coins').innerText = saveData.totalCoins;
-  document.getElementById('shop-coins').innerText = saveData.totalCoins;
-}
-
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-function playSound(type) {
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-
-  const now = audioCtx.currentTime;
-  if (type === 'coin') {
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(900, now);
-    osc.frequency.exponentialRampToValueAtTime(1400, now + 0.1);
-    gain.gain.setValueAtTime(0.15, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-    osc.start(now); osc.stop(now + 0.1);
-  } else if (type === 'jump') {
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(250, now);
-    osc.frequency.exponentialRampToValueAtTime(600, now + 0.2);
-    gain.gain.setValueAtTime(0.2, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-    osc.start(now); osc.stop(now + 0.2);
-  } else if (type === 'powerup' || type === 'buy') {
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(450, now);
-    osc.frequency.setValueAtTime(650, now + 0.08);
-    osc.frequency.setValueAtTime(900, now + 0.16);
-    gain.gain.setValueAtTime(0.15, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-    osc.start(now); osc.stop(now + 0.3);
-  } else if (type === 'crash') {
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(150, now);
-    osc.frequency.exponentialRampToValueAtTime(40, now + 0.4);
-    gain.gain.setValueAtTime(0.3, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
-    osc.start(now); osc.stop(now + 0.4);
+(function() {
+  const errBanner = document.getElementById('error-banner');
+  function showError(msg) {
+    errBanner.innerText = msg;
+    errBanner.style.display = 'block';
   }
-}
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87CEEB);
-scene.fog = new THREE.Fog(0x87CEEB, 20, 90);
-
-const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 120);
-camera.position.set(0, 5.5, 9);
-camera.lookAt(0, 1.5, -5);
-
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
-document.body.appendChild(renderer.domElement);
-
-const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
-scene.add(ambientLight);
-const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
-dirLight.position.set(10, 20, 10);
-dirLight.castShadow = true;
-scene.add(dirLight);
-
-const lanes = [-3, 0, 3];
-const roadGroup = new THREE.Group();
-scene.add(roadGroup);
-
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(14, 200),
-  new THREE.MeshLambertMaterial({ color: 0x333333 })
-);
-ground.rotation.x = -Math.PI / 2;
-ground.position.z = -80;
-ground.receiveShadow = true;
-roadGroup.add(ground);
-
-lanes.forEach(x => {
-  const railGeo = new THREE.BoxGeometry(0.2, 0.1, 200);
-  const railMat = new THREE.MeshLambertMaterial({ color: 0x888888 });
-  const leftRail = new THREE.Mesh(railGeo, railMat);
-  leftRail.position.set(x - 0.7, 0.05, -80);
-  const rightRail = new THREE.Mesh(railGeo, railMat);
-  rightRail.position.set(x + 0.7, 0.05, -80);
-  roadGroup.add(leftRail, rightRail);
-});
-
-const playerGroup = new THREE.Group();
-scene.add(playerGroup);
-
-const bodyMat = new THREE.MeshLambertMaterial({ color: 0x00a8ff });
-const playerBody = new THREE.Mesh(new THREE.BoxGeometry(1, 1.25, 0.68), bodyMat);
-playerBody.position.y = 1.25;
-playerBody.castShadow = true;
-playerGroup.add(playerBody);
-
-const headMat = new THREE.MeshLambertMaterial({ color: 0xffcc99 });
-const playerHead = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.72, 0.72), headMat);
-playerHead.position.y = 2.32;
-playerGroup.add(playerHead);
-
-const capMat = new THREE.MeshLambertMaterial({ color: 0xff3333 });
-const playerCap = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.24, 0.92), capMat);
-playerCap.position.set(0, 2.72, -0.1);
-playerGroup.add(playerCap);
-
-const limbMat = new THREE.MeshLambertMaterial({ color: 0x192a56 });
-const armGeo = new THREE.BoxGeometry(0.28, 0.85, 0.32);
-const leftArm = new THREE.Mesh(armGeo, limbMat);
-leftArm.position.set(-0.68, 1.3, 0);
-const rightArm = new THREE.Mesh(armGeo, limbMat);
-rightArm.position.set(0.68, 1.3, 0);
-playerGroup.add(leftArm, rightArm);
-
-const legGeo = new THREE.BoxGeometry(0.34, 0.72, 0.36);
-const leftLeg = new THREE.Mesh(legGeo, limbMat);
-leftLeg.position.set(-0.26, 0.36, 0);
-const rightLeg = new THREE.Mesh(legGeo, limbMat);
-rightLeg.position.set(0.26, 0.36, 0);
-playerGroup.add(leftLeg, rightLeg);
-
-const shieldBubble = new THREE.Mesh(
-  new THREE.SphereGeometry(1.9, 18, 18),
-  new THREE.MeshBasicMaterial({ color: 0x00ccff, transparent: true, opacity: 0.32, wireframe: true })
-);
-shieldBubble.position.y = 1.5;
-shieldBubble.visible = false;
-playerGroup.add(shieldBubble);
-
-function applySkin(skinId) {
-  const skin = SKINS.find(s => s.id === skinId) || SKINS[0];
-  bodyMat.color.setHex(skin.body);
-  headMat.color.setHex(skin.head);
-  capMat.color.setHex(skin.cap);
-  limbMat.color.setHex(skin.limb || 0x192a56);
-}
-
-applySkin(saveData.equippedSkin);
-updateCoinsDisplay();
-
-function openShop() {
-  document.getElementById('start-screen').style.display = 'none';
-  document.getElementById('gameover-screen').style.display = 'none';
-  document.getElementById('shop-screen').style.display = 'flex';
-  renderShop();
-}
-
-function closeShop() {
-  document.getElementById('shop-screen').style.display = 'none';
-  document.getElementById('start-screen').style.display = 'flex';
-  updateCoinsDisplay();
-}
-
-function renderShop() {
-  const container = document.getElementById('skins-container');
-  container.innerHTML = '';
-  updateCoinsDisplay();
-
-  SKINS.forEach(skin => {
-    const isUnlocked = saveData.unlockedSkins.includes(skin.id);
-    const isEquipped = saveData.equippedSkin === skin.id;
-
-    const card = document.createElement('div');
-    card.className = `skin-card ${isEquipped ? 'equipped' : ''}`;
-
-    const preview = `
-      <div class="skin-preview">
-        <div style="height: 20%; background: ${skin.css[0]};"></div>
-        <div style="height: 35%; background: ${skin.css[1]};"></div>
-        <div style="height: 45%; background: ${skin.css[2]};"></div>
-      </div>
-    `;
-
-    let btnHtml = '';
-    if (isEquipped) {
-      btnHtml = `<button class="skin-btn active">مُجهّز ✓</button>`;
-    } else if (isUnlocked) {
-      btnHtml = `<button class="skin-btn select" onclick="equipSkin('${skin.id}')">اختيار</button>`;
-    } else {
-      btnHtml = `<button class="skin-btn buy" onclick="buySkin('${skin.id}')">شراء (${skin.price} $)</button>`;
-    }
-
-    card.innerHTML = `${preview}<div class="skin-name">${skin.name}</div>${btnHtml}`;
-    container.appendChild(card);
-  });
-}
-
-function buySkin(skinId) {
-  const skin = SKINS.find(s => s.id === skinId);
-  if (!skin) return;
-  if (saveData.totalCoins >= skin.price) {
-    saveData.totalCoins -= skin.price;
-    saveData.unlockedSkins.push(skin.id);
-    saveData.equippedSkin = skin.id;
-    saveProgress();
-    applySkin(skin.id);
-    playSound('buy');
-    renderShop();
-  } else {
-    alert('عفواً، عملاتك غير كافية! اجمع المزيد من العملات أثناء اللعب.');
+  if (typeof THREE === 'undefined') {
+    showError('تعذر تحميل محرك 3D. تأكد من اتصالك بالإنترنت في أول تشغيل ثم أعد تحميل الصفحة.');
+    return;
   }
-}
 
-function equipSkin(skinId) {
-  saveData.equippedSkin = skinId;
-  saveProgress();
-  applySkin(skinId);
-  playSound('coin');
-  renderShop();
-}
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 
-let isPlaying = false;
-let score = 0;
-let runCoins = 0;
-let baseSpeed = 0.45;
-let currentSpeed = 0.45;
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('install-btn').style.display = 'inline-block';
+  });
 
-let currentLane = 1;
-let playerY = 0;
-let velocityY = 0;
-let isJumping = false;
-let isSliding = false;
-let slideTimer = 0;
+  document.getElementById('install-btn').addEventListener('click', () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      document.getElementById('install-btn').style.display = 'none';
+    });
+  });
 
-let magnetTime = 0;
-let superJumpTime = 0;
-let hasShield = false;
+  const SKINS = [
+    { id: 'default', name: 'العدّاء الأزرق', price: 0, body: 0x0984e3, head: 0xffcc99, cap: 0xff3f34, limb: 0x1e272e, bag: 0xffd32a, css: ['#ff3f34', '#ffcc99', '#0984e3'] },
+    { id: 'ninja', name: 'النينجا الأسود', price: 50, body: 0x1e272e, head: 0x2f3640, cap: 0xff3f34, limb: 0x0a0a0a, bag: 0xd63031, css: ['#ff3f34', '#2f3640', '#1e272e'] },
+    { id: 'alien', name: 'الفضائي الأخضر', price: 120, body: 0x05c46b, head: 0x0be881, cap: 0x575fcf, limb: 0x1e272e, bag: 0x3c40c6, css: ['#575fcf', '#0be881', '#05c46b'] },
+    { id: 'cyborg', name: 'السايبورغ', price: 250, body: 0x808e9b, head: 0xd2dae2, cap: 0x00d8d6, limb: 0x485460, bag: 0x0fbcf9, css: ['#00d8d6', '#d2dae2', '#808e9b'] },
+    { id: 'gold', name: 'البطل الذهبي', price: 500, body: 0xffa801, head: 0xffeaa7, cap: 0xffffff, limb: 0xcc8e35, bag: 0xfff200, css: ['#ffffff', '#ffeaa7', '#ffa801'] },
+    { id: 'inferno', name: 'الأسطورة الناري', price: 1000, body: 0xff3f34, head: 0xffdd59, cap: 0x1e272e, limb: 0x8e1b14, bag: 0xff9f1a, css: ['#1e272e', '#ffdd59', '#ff3f34'] }
+  ];
 
-let obstacles = [];
-let coins = [];
-let powerups = [];
-let spawnTimer = 0;
+  let saveData;
+  try {
+    saveData = JSON.parse(localStorage.getItem('subway3d_save')) || {
+      totalCoins: 0,
+      unlockedSkins: ['default'],
+      equippedSkin: 'default'
+    };
+  } catch (e) {
+    saveData = { totalCoins: 0, unlockedSkins: ['default'], equippedSkin: 'default' };
+  }
 
-function spawnRow() {
-  const zPos = -100;
-  const safeLane = Math.floor(Math.random() * 3);
+  function saveProgress() {
+    try { localStorage.setItem('subway3d_save', JSON.stringify(saveData)); } catch (e) {}
+    updateCoinsDisplay();
+  }
 
-  for (let i = 0; i < 3; i++) {
-    if (i === safeLane) {
-      if (Math.random() < 0.16) {
-        spawnPowerup(lanes[i], zPos);
-      } else if (Math.random() < 0.75) {
-        for (let c = 0; c < 4; c++) spawnCoin(lanes[i], 1, zPos - (c * 3));
+  function updateCoinsDisplay() {
+    document.getElementById('menu-total-coins').innerText = saveData.totalCoins;
+    document.getElementById('shop-coins').innerText = saveData.totalCoins;
+    document.getElementById('coins').innerText = saveData.totalCoins + runCoins;
+  }
+
+  let audioCtx = null;
+  function playSound(type) {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
       }
-      continue;
-    }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
 
-    const rand = Math.random();
-    if (rand < 0.55) {
-      const train = new THREE.Mesh(
-        new THREE.BoxGeometry(2.2, 2.8, 9),
-        new THREE.MeshLambertMaterial({ color: Math.random() > 0.5 ? 0xe84118 : 0xfbc531 })
-      );
-      train.position.set(lanes[i], 1.4, zPos);
-      train.castShadow = true;
-      scene.add(train);
-      obstacles.push({ mesh: train, width: 2.0, height: 2.8, depth: 8.8 });
-    } else if (rand < 0.85) {
-      const barrier = new THREE.Mesh(
-        new THREE.BoxGeometry(2.2, 1.1, 0.6),
-        new THREE.MeshLambertMaterial({ color: 0xff9f1a })
-      );
-      barrier.position.set(lanes[i], 0.55, zPos);
-      scene.add(barrier);
-      obstacles.push({ mesh: barrier, width: 2.0, height: 1.1, depth: 0.6 });
-      spawnCoin(lanes[i], 2.5, zPos);
-    } else {
-      const highBarrier = new THREE.Mesh(
-        new THREE.BoxGeometry(2.2, 1.2, 0.6),
-        new THREE.MeshLambertMaterial({ color: 0x9c88ff })
-      );
-      highBarrier.position.set(lanes[i], 2.1, zPos);
-      scene.add(highBarrier);
-      obstacles.push({ mesh: highBarrier, width: 2.0, height: 1.2, depth: 0.6 });
+      if (type === 'coin') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(920, now);
+        osc.frequency.exponentialRampToValueAtTime(1450, now + 0.09);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+        osc.start(now); osc.stop(now + 0.09);
+      } else if (type === 'jump') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.18);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+        osc.start(now); osc.stop(now + 0.18);
+      } else if (type === 'powerup' || type === 'buy') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(480, now);
+        osc.frequency.setValueAtTime(720, now + 0.08);
+        osc.frequency.setValueAtTime(960, now + 0.16);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.26);
+        osc.start(now); osc.stop(now + 0.26);
+      } else if (type === 'crash') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(40, now + 0.35);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.start(now); osc.stop(now + 0.35);
+      }
+    } catch (e) {}
+  }
+
+  // إعداد المشهد والجرافيك المحسّن
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x54a0ff);
+  scene.fog = new THREE.Fog(0x54a0ff, 28, 105);
+
+  const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.1, 130);
+  camera.position.set(0, 5.8, 9.2);
+  camera.lookAt(0, 1.5, -6);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  document.body.appendChild(renderer.domElement);
+
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0x3d3d3d, 0.85);
+  scene.add(hemiLight);
+  const dirLight = new THREE.DirectionalLight(0xfff5e4, 0.9);
+  dirLight.position.set(12, 24, 14);
+  scene.add(dirLight);
+
+  // الأرضية والسكك الحديدية والعوارض
+  const lanes = [-3, 0, 3];
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(14, 240),
+    new THREE.MeshLambertMaterial({ color: 0x2f3542 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.z = -90;
+  scene.add(ground);
+
+  const sideGrassL = new THREE.Mesh(new THREE.PlaneGeometry(40, 240), new THREE.MeshLambertMaterial({ color: 0x2ed573 }));
+  sideGrassL.rotation.x = -Math.PI / 2;
+  sideGrassL.position.set(-27, -0.02, -90);
+  const sideGrassR = sideGrassL.clone();
+  sideGrassR.position.x = 27;
+  scene.add(sideGrassL, sideGrassR);
+
+  const sleepers = [];
+  const sleeperGeo = new THREE.BoxGeometry(2.1, 0.08, 0.35);
+  const sleeperMat = new THREE.MeshLambertMaterial({ color: 0x6f4e37 });
+
+  lanes.forEach(x => {
+    const railGeo = new THREE.BoxGeometry(0.16, 0.14, 240);
+    const railMat = new THREE.MeshLambertMaterial({ color: 0xb2bec3 });
+    const leftRail = new THREE.Mesh(railGeo, railMat);
+    leftRail.position.set(x - 0.72, 0.07, -90);
+    const rightRail = new THREE.Mesh(railGeo, railMat);
+    rightRail.position.set(x + 0.72, 0.07, -90);
+    scene.add(leftRail, rightRail);
+
+    for (let z = 12; z > -120; z -= 3) {
+      const sleeper = new THREE.Mesh(sleeperGeo, sleeperMat);
+      sleeper.position.set(x, 0.03, z);
+      scene.add(sleeper);
+      sleepers.push(sleeper);
+    }
+  });
+
+  // مباني جانبية متحركة لإعطاء إحساس بالسرعة
+  const buildings = [];
+  const buildingColors = [0xff6b81, 0x70a1ff, 0xeccc68, 0x7bed9f, 0xa29bfe];
+  for (let i = 0; i < 24; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    const h = 8 + (i % 5) * 3.5;
+    const bMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(6, h, 7),
+      new THREE.MeshLambertMaterial({ color: buildingColors[i % buildingColors.length] })
+    );
+    bMesh.position.set(side * 12.5, h / 2, -i * 10 + 10);
+    scene.add(bMesh);
+    buildings.push(bMesh);
+  }
+
+  // بناء الشخصية بتفاصيل كاملة
+  const playerGroup = new THREE.Group();
+  scene.add(playerGroup);
+
+  const bodyMat = new THREE.MeshLambertMaterial({ color: 0x0984e3 });
+  const headMat = new THREE.MeshLambertMaterial({ color: 0xffcc99 });
+  const capMat = new THREE.MeshLambertMaterial({ color: 0xff3f34 });
+  const limbMat = new THREE.MeshLambertMaterial({ color: 0x1e272e });
+  const bagMat = new THREE.MeshLambertMaterial({ color: 0xffd32a });
+
+  const playerBody = new THREE.Mesh(new THREE.BoxGeometry(1.02, 1.25, 0.66), bodyMat);
+  playerBody.position.y = 1.28;
+  playerGroup.add(playerBody);
+
+  const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.85, 0.36), bagMat);
+  backpack.position.set(0, 1.32, 0.45);
+  playerGroup.add(backpack);
+
+  const playerHead = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.76, 0.76), headMat);
+  playerHead.position.y = 2.34;
+  playerGroup.add(playerHead);
+
+  const eyeGeo = new THREE.BoxGeometry(0.12, 0.14, 0.08);
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+  const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+  leftEye.position.set(-0.18, 2.38, -0.39);
+  const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+  rightEye.position.set(0.18, 2.38, -0.39);
+  playerGroup.add(leftEye, rightEye);
+
+  const playerCap = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.24, 0.96), capMat);
+  playerCap.position.set(0, 2.76, -0.1);
+  playerGroup.add(playerCap);
+
+  const armGeo = new THREE.BoxGeometry(0.28, 0.86, 0.3);
+  const leftArm = new THREE.Mesh(armGeo, limbMat);
+  leftArm.position.set(-0.68, 1.3, 0);
+  const rightArm = new THREE.Mesh(armGeo, limbMat);
+  rightArm.position.set(0.68, 1.3, 0);
+  playerGroup.add(leftArm, rightArm);
+
+  const legGeo = new THREE.BoxGeometry(0.34, 0.74, 0.36);
+  const leftLeg = new THREE.Mesh(legGeo, limbMat);
+  leftLeg.position.set(-0.26, 0.37, 0);
+  const rightLeg = new THREE.Mesh(legGeo, limbMat);
+  rightLeg.position.set(0.26, 0.37, 0);
+  playerGroup.add(leftLeg, rightLeg);
+
+  const shieldBubble = new THREE.Mesh(
+    new THREE.SphereGeometry(1.95, 18, 18),
+    new THREE.MeshBasicMaterial({ color: 0x00d8d6, transparent: true, opacity: 0.34, wireframe: true })
+  );
+  shieldBubble.position.y = 1.5;
+  shieldBubble.visible = false;
+  playerGroup.add(shieldBubble);
+
+  function applySkin(skinId) {
+    const skin = SKINS.find(s => s.id === skinId) || SKINS[0];
+    bodyMat.color.setHex(skin.body);
+    headMat.color.setHex(skin.head);
+    capMat.color.setHex(skin.cap);
+    limbMat.color.setHex(skin.limb);
+    bagMat.color.setHex(skin.bag);
+  }
+
+  let isPlaying = false;
+  let score = 0;
+  let runCoins = 0;
+  let baseSpeed = 0.46;
+  let currentSpeed = 0.46;
+
+  let currentLane = 1;
+  let playerY = 0;
+  let velocityY = 0;
+  let isJumping = false;
+  let isSliding = false;
+  let slideTimer = 0;
+
+  let magnetTime = 0;
+  let superJumpTime = 0;
+  let hasShield = false;
+
+  let obstacles = [];
+  let coins = [];
+  let powerups = [];
+  let spawnTimer = 0;
+
+  applySkin(saveData.equippedSkin);
+  updateCoinsDisplay();
+
+  function openShop() {
+    document.getElementById('start-screen').style.display = 'none';
+    document.getElementById('gameover-screen').style.display = 'none';
+    document.getElementById('shop-screen').style.display = 'flex';
+    renderShop();
+  }
+
+  function closeShop() {
+    document.getElementById('shop-screen').style.display = 'none';
+    document.getElementById('start-screen').style.display = 'flex';
+    updateCoinsDisplay();
+  }
+
+  function renderShop() {
+    const container = document.getElementById('skins-container');
+    container.innerHTML = '';
+    updateCoinsDisplay();
+
+    SKINS.forEach(skin => {
+      const isUnlocked = saveData.unlockedSkins.includes(skin.id);
+      const isEquipped = saveData.equippedSkin === skin.id;
+
+      const card = document.createElement('div');
+      card.className = `skin-card ${isEquipped ? 'equipped' : ''}`;
+      card.innerHTML = `
+        <div class="skin-preview">
+          <div style="height: 22%; background: ${skin.css[0]};"></div>
+          <div style="height: 33%; background: ${skin.css[1]};"></div>
+          <div style="height: 45%; background: ${skin.css[2]};"></div>
+        </div>
+        <div class="skin-name">${skin.name}</div>
+      `;
+
+      const btn = document.createElement('button');
+      if (isEquipped) {
+        btn.className = 'skin-btn active';
+        btn.innerText = 'مُجهّز ✓';
+      } else if (isUnlocked) {
+        btn.className = 'skin-btn select';
+        btn.innerText = 'اختيار';
+        btn.onclick = () => {
+          saveData.equippedSkin = skin.id;
+          saveProgress();
+          applySkin(skin.id);
+          playSound('coin');
+          renderShop();
+        };
+      } else {
+        btn.className = 'skin-btn buy';
+        btn.innerText = `شراء (${skin.price} $)`;
+        btn.onclick = () => {
+          if (saveData.totalCoins >= skin.price) {
+            saveData.totalCoins -= skin.price;
+            saveData.unlockedSkins.push(skin.id);
+            saveData.equippedSkin = skin.id;
+            saveProgress();
+            applySkin(skin.id);
+            playSound('buy');
+            renderShop();
+          } else {
+            alert('عملاتك غير كافية! اجمع المزيد أثناء اللعب.');
+          }
+        };
+      }
+      card.appendChild(btn);
+      container.appendChild(card);
+    });
+  }
+
+  function createTrainMesh(colorHex) {
+    const group = new THREE.Group();
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(2.2, 2.8, 9),
+      new THREE.MeshLambertMaterial({ color: colorHex })
+    );
+    body.position.y = 1.4;
+    group.add(body);
+
+    const roof = new THREE.Mesh(
+      new THREE.BoxGeometry(2.0, 0.25, 8.8),
+      new THREE.MeshLambertMaterial({ color: 0xdfe6e9 })
+    );
+    roof.position.y = 2.9;
+    group.add(roof);
+
+    const frontGlass = new THREE.Mesh(
+      new THREE.BoxGeometry(1.75, 0.85, 0.1),
+      new THREE.MeshBasicMaterial({ color: 0x81ecec })
+    );
+    frontGlass.position.set(0, 2.0, 4.52);
+    group.add(frontGlass);
+
+    return group;
+  }
+
+  function spawnRow() {
+    const zPos = -105;
+    const safeLane = Math.floor(Math.random() * 3);
+
+    for (let i = 0; i < 3; i++) {
+      if (i === safeLane) {
+        if (Math.random() < 0.18) {
+          spawnPowerup(lanes[i], zPos);
+        } else if (Math.random() < 0.78) {
+          for (let c = 0; c < 4; c++) spawnCoin(lanes[i], 1.05, zPos - (c * 3));
+        }
+        continue;
+      }
+
+      const rand = Math.random();
+      if (rand < 0.55) {
+        const train = createTrainMesh(Math.random() > 0.5 ? 0xff3f34 : 0x0984e3);
+        train.position.set(lanes[i], 0, zPos);
+        scene.add(train);
+        obstacles.push({ mesh: train, centerY: 1.4, width: 2.0, height: 2.8, depth: 8.8 });
+      } else if (rand < 0.85) {
+        const barrier = new THREE.Mesh(
+          new THREE.BoxGeometry(2.2, 1.1, 0.6),
+          new THREE.MeshLambertMaterial({ color: 0xffa801 })
+        );
+        barrier.position.set(lanes[i], 0.55, zPos);
+        scene.add(barrier);
+        obstacles.push({ mesh: barrier, centerY: 0.55, width: 2.0, height: 1.1, depth: 0.6 });
+        spawnCoin(lanes[i], 2.5, zPos);
+      } else {
+        const highBarrier = new THREE.Mesh(
+          new THREE.BoxGeometry(2.2, 1.2, 0.6),
+          new THREE.MeshLambertMaterial({ color: 0x8c7ae6 })
+        );
+        highBarrier.position.set(lanes[i], 2.1, zPos);
+        scene.add(highBarrier);
+        obstacles.push({ mesh: highBarrier, centerY: 2.1, width: 2.0, height: 1.2, depth: 0.6 });
+      }
     }
   }
-}
 
-function spawnCoin(x, y, z) {
-  const coinGroup = new THREE.Group();
-  const disc = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.48, 0.48, 0.16, 18),
-    new THREE.MeshLambertMaterial({ color: 0xffd700, emissive: 0x664900 })
-  );
-  disc.rotation.x = Math.PI / 2;
+  function spawnCoin(x, y, z) {
+    const coinGroup = new THREE.Group();
+    const disc = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.5, 0.5, 0.16, 18),
+      new THREE.MeshLambertMaterial({ color: 0xffd32a, emissive: 0x664900 })
+    );
+    disc.rotation.x = Math.PI / 2;
 
-  const rim = new THREE.Mesh(
-    new THREE.TorusGeometry(0.45, 0.06, 8, 20),
-    new THREE.MeshLambertMaterial({ color: 0xfff3a1, emissive: 0x554400 })
-  );
+    const rim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.47, 0.06, 8, 20),
+      new THREE.MeshLambertMaterial({ color: 0xfff6b3, emissive: 0x554400 })
+    );
+    coinGroup.add(disc, rim);
+    coinGroup.position.set(x, y, z);
+    scene.add(coinGroup);
+    coins.push(coinGroup);
+  }
 
-  coinGroup.add(disc, rim);
-  coinGroup.position.set(x, y, z);
-  scene.add(coinGroup);
-  coins.push(coinGroup);
-}
+  function spawnPowerup(x, z) {
+    const types = ['magnet', 'jump', 'shield'];
+    const type = types[Math.floor(Math.random() * types.length)];
+    const colors = { magnet: 0xff2e7e, jump: 0x0be881, shield: 0x00d8d6 };
 
-function spawnPowerup(x, z) {
-  const types = ['magnet', 'jump', 'shield'];
-  const type = types[Math.floor(Math.random() * types.length)];
-  const colors = { magnet: 0xff2e7e, jump: 0x00ff66, shield: 0x00ccff };
+    const group = new THREE.Group();
+    const core = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.6),
+      new THREE.MeshLambertMaterial({ color: colors[type], emissive: colors[type], emissiveIntensity: 0.45 })
+    );
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.9, 0.07, 10, 24),
+      new THREE.MeshBasicMaterial({ color: colors[type] })
+    );
+    group.add(core, ring);
+    group.position.set(x, 1.35, z);
+    scene.add(group);
+    powerups.push({ mesh: group, type });
+  }
 
-  const group = new THREE.Group();
-  const core = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.58),
-    new THREE.MeshLambertMaterial({ color: colors[type], emissive: colors[type], emissiveIntensity: 0.45 })
-  );
-  const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(0.88, 0.07, 10, 24),
-    new THREE.MeshBasicMaterial({ color: colors[type] })
-  );
+  function moveLeft() { if (isPlaying && currentLane > 0) currentLane--; }
+  function moveRight() { if (isPlaying && currentLane < 2) currentLane++; }
 
-  group.add(core, ring);
-  group.position.set(x, 1.35, z);
-  scene.add(group);
-  powerups.push({ mesh: group, type });
-}
+  function jump() {
+    if (!isPlaying || isJumping) return;
+    isJumping = true;
+    isSliding = false;
+    playerGroup.scale.y = 1;
+    velocityY = superJumpTime > 0 ? 0.54 : 0.37;
+    playSound('jump');
+  }
 
-function moveLeft() { if (isPlaying && currentLane > 0) currentLane--; }
-function moveRight() { if (isPlaying && currentLane < 2) currentLa
+  function slide() {
+    if (!isPlaying) return;
+    if (isJumping) velocityY = -0.46;
+    isSliding = true;
+    slideTimer = 35;
+    playerGroup.scale.y = 0.45;
+  }
+
+  function startGame() {
+    obstacles.forEach(o => scene.remove(o.mesh));
+    coins.forEach(c => scene.remove(c));
+    powerups.forEach(p => scene.remove(p.mesh));
+    obstacles = []; coins = []; powerups = [];
+
+    score = 0;
+    runCoins = 0;
+    currentSpeed = baseSpeed;
+    currentLane = 1;
+    playerY = 0;
+    velocityY = 0;
+    isJumping = false;
+    isSliding = false;
+    spawnTimer = 0;
+    playerGroup.scale.y = 1;
+    playerGroup.position.set(0, 0, 0);
+
+    magnetTime = 0;
+    superJumpTime = 0;
+    hasShield = false;
+    shieldBubble.visible = false;
+
+    document.getElementById('start-screen').style.display = 'none';
+    document.getElementById('shop-screen').style.display = 'none';
+    document.getElementById('gameover-screen').style.display = 'none';
+    isPlaying = true;
+  }
+
+  function triggerGameOver() {
+    isPlaying = false;
+    playSound('crash');
+    saveData.totalCoins += runCoins;
+    runCoins = 0;
+    saveProgress();
+
+    document.getElementById('final-stats').innerText = `النتيجة: ${Math.floor(score)} | إجمالي عملاتك: ${saveData.totalCoins}`;
+    document.getElementById('gameover-screen').style.display = 'flex';
+  }
+
+  document.getElementById('play-btn').addEventListener('click', startGame);
+  document.getElementById('retry-btn').addEventListener('click', startGame);
+  document.getElementById('shop-btn').addEventListener('click', openShop);
+  document.getElementById('gameover-shop-btn').addEventListener('click', openShop);
+  document.getElementById('close-shop-btn').addEventListener('click', closeShop);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLeft();
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveRight();
+    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') jump();
+    if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') slide();
+  });
+
+  let touchStartX = 0, touchStartY = 0;
+  document.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    if (!isPlaying) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      if (dx > 28) moveRight();
+      else if (dx < -28) moveLeft();
+    } else {
+      if (dy < -28) jump();
+      else if (dy > 28) slide();
+    }
+  }, { passive: true });
+
+  const clock = new THREE.Clock();
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const delta = Math.min(clock.getDelta(), 0.05);
+    const elapsed = clock.elapsedTime;
+
+    if (!isPlaying) {
+      playerGroup.rotation.y += 0.015;
+      leftArm.rotation.x = 0;
+      rightArm.rotation.x = 0;
+      leftLeg.rotation.x = 0;
+      rightLeg.rotation.x = 0;
+    } else {
+      playerGroup.rotation.y = 0;
+      const swing = isJumping ? 0.68 : Math.sin(elapsed * 15) * 0.68;
+      leftArm.rotation.x = swing;
+      rightArm.rotation.x = -swing;
+      leftLeg.rotation.x = -swing;
+      rightLeg.rotation.x = swing;
+
+      sleepers.forEach(s => {
+        s.position.z += currentSpeed;
+        if (s.position.z > 15) s.position.z -= 132;
+      });
+      buildings.forEach(b => {
+        b.position.z += currentSpeed;
+        if (b.position.z > 20) b.position.z -= 120;
+      });
+
+      score += currentSpeed * 0.55;
+      currentSpeed += 0.00014;
+      document.getElementById('score').innerText = Math.floor(score);
+      document.getElementById('coins').innerText = saveData.totalCoins + runCoins;
+
+      if (magnetTime > 0) {
+        magnetTime -= delta;
+        document.getElementById('badge-magnet').style.display = 'flex';
+        document.getElementById('timer-magnet').innerText = Math.ceil(magnetTime);
+      } else {
+        document.getElementById('badge-magnet').style.display = 'none';
+      }
+
+      if (superJumpTime > 0) {
+        superJumpTime -= delta;
+        document.getElementById('badge-jump').style.display = 'flex';
+        document.getElementById('timer-jump').innerText = Math.ceil(superJumpTime);
+      } else {
+        document.getElementById('badge-jump').style.display = 'none';
+      }
+
+      document.getElementById('badge-shield').style.display = hasShield ? 'flex' : 'none';
+      shieldBubble.visible = hasShield;
+      if (hasShield) shieldBubble.rotation.y += 0.05;
+
+      const targetX = lanes[currentLane];
+      playerGroup.position.x += (targetX - playerGroup.position.x) * 0.24;
+      playerGroup.rotation.z = (playerGroup.position.x - targetX) * 0.12;
+
+      if (isJumping) {
+        playerY += velocityY;
+        velocityY -= 0.018;
+        if (playerY <= 0) {
+          playerY = 0;
+          isJumping = false;
+          velocityY = 0;
+        }
+      }
+      playerGroup.position.y = playerY;
+
+      if (isSliding) {
+        slideTimer--;
+        if (slideTimer <= 0) {
+          isSliding = false;
+          playerGroup.scale.y = 1;
+        }
+      }
+
+      spawnTimer += currentSpeed;
+      if (spawnTimer > 22) {
+        spawnRow();
+        spawnTimer = 0;
+      }
+
+      const playerHeight = isSliding ? 1.1 : 2.5;
+      const playerBottom = playerY;
+      const playerTop = playerY + playerHeight;
+
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const obs = obstacles[i];
+        obs.mesh.position.z += currentSpeed;
+
+        const zDist = Math.abs(obs.mesh.position.z - playerGroup.position.z);
+        const xDist = Math.abs(obs.mesh.position.x - playerGroup.position.x);
+
+        if (zDist < (obs.depth / 2 + 0.4) && xDist < (obs.width / 2 + 0.35)) {
+          const obsBottom = obs.centerY - obs.height / 2;
+          const obsTop = obs.centerY + obs.height / 2;
+
+          if (playerBottom < obsTop - 0.1 && playerTop > obsBottom + 0.1) {
+            if (hasShield) {
+              hasShield = false;
+              playSound('powerup');
+              scene.remove(obs.mesh);
+              obstacles.splice(i, 1);
+              continue;
+            } else {
+              triggerGameOver();
+              break;
+            }
+          }
+        }
+
+        if (obs.mesh.position.z > 16) {
+          scene.remove(obs.mesh);
+          obstacles.splice(i, 1);
+        }
+      }
+
+      for (let i = coins.length - 1; i >= 0; i--) {
+        const coin = coins[i];
+        coin.position.z += currentSpeed;
+        coin.rotation.y += 0.09;
+
+        if (magnetTime > 0 && coin.position.z > -36 && coin.position.z < 5) {
+          coin.position.x += (playerGroup.position.x - coin.position.x) * 0.16;
+          coin.position.y += ((playerGroup.position.y + 1.2) - coin.position.y) * 0.16;
+        }
+
+        const dist = coin.position.distanceTo(new THREE.Vector3(playerGroup.position.x, playerGroup.position.y + 1.2, 0));
+        if (dist < 1.35) {
+          runCoins++;
+          score += 10;
+          playSound('coin');
+          scene.remove(coin);
+          coins.splice(i, 1);
+          continue;
+        }
+
+        if (coin.position.z > 16) {
+          scene.remove(coin);
+          coins.splice(i, 1);
+        }
+      }
+
+      for (let i = powerups.length - 1; i >= 0; i--) {
+        const p = powerups[i];
+        p.mesh.position.z += currentSpeed;
+        p.mesh.rotation.y += 0.06;
+        p.mesh.rotation.x += 0.03;
+
+        const dist = p.mesh.position.distanceTo(new THREE.Vector3(playerGroup.position.x, playerGroup.position.y + 1.2, 0));
+        if (dist < 1.45) {
+          playSound('powerup');
+          if (p.type === 'magnet') magnetTime = 10;
+          if (p.type === 'jump') superJumpTime = 10;
+          if (p.type === 'shield') hasShield = true;
+          scene.remove(p.mesh);
+          powerups.splice(i, 1);
+          continue;
+        }
+
+        if (p.mesh.position.z > 16) {
+          scene.remove(p.mesh);
+          powerups.splice(i, 1);
+        }
+      }
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  animate();
+})();
+</script>
+</body>
+</html>
